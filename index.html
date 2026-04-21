@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lucky Duck English Game 🦆</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        .font-fredoka { font-family: 'Fredoka', sans-serif; }
+        .font-lexend { font-family: 'Lexend', sans-serif; }
+        
+        /* Custom Keyframes */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        
+        @keyframes bounce-sm {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-bounce-sm { animation: bounce-sm 1s ease-in-out infinite; }
+
+        /* Minigame Cup Transitions */
+        .cup-wrapper { transition: left 0.4s ease-in-out; }
+    </style>
+</head>
+<body class="bg-yellow-50 font-lexend text-slate-800 min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- Header -->
+    <header class="bg-yellow-400 p-6 md:p-8 shadow-md flex justify-between items-center text-yellow-900 z-50 relative">
+        <h1 class="text-3xl md:text-5xl font-fredoka font-bold flex items-center gap-3">
+            <span class="text-4xl md:text-6xl">🦆</span> Lucky Duck
+        </h1>
+        <div class="flex gap-6 items-center">
+            <span class="text-xl md:text-3xl font-bold bg-yellow-300 px-6 py-2 rounded-full border-4 border-yellow-500 shadow-sm">
+                Score: <span id="score-display" class="transition-transform duration-300 inline-block">0</span>
+            </span>
+            <button onclick="goHome()" class="bg-white text-xl md:text-3xl px-6 py-3 rounded-2xl shadow-sm hover:bg-yellow-100 hover:scale-105 transition-all font-bold border-b-8 border-slate-200 active:border-b-0 active:translate-y-2 flex items-center gap-2">
+                🏠 <span class="hidden sm:inline">Home</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow p-4 md:p-8 flex flex-col items-center justify-center w-full max-w-[1800px] mx-auto relative">
+
+        <!-- 1. INTRO SCREEN -->
+        <div id="screen-intro" class="w-full text-center flex flex-col items-center justify-center min-h-[70vh]">
+            <div class="text-[12rem] md:text-[18rem] mb-8 animate-float drop-shadow-2xl">🦆</div>
+            <h2 class="font-fredoka text-6xl md:text-8xl text-yellow-600 mb-6 tracking-wide drop-shadow-sm">Lucky Duck</h2>
+            <p class="text-3xl md:text-5xl font-bold text-slate-500 mb-16">English Review Game</p>
+            
+            <button onclick="startGame()" class="w-full max-w-2xl bg-green-500 hover:bg-green-400 text-white font-fredoka text-4xl md:text-5xl py-8 rounded-[2rem] shadow-xl border-b-[12px] border-green-700 active:border-b-0 active:translate-y-3 transition-all mb-8">
+                Start Game 🚀
+            </button>
+            <button onclick="showScreen('review')" class="w-full max-w-2xl bg-white hover:bg-slate-50 text-slate-700 font-bold text-3xl md:text-4xl py-6 rounded-[2rem] shadow-lg border-b-[8px] border-slate-200 active:border-b-0 active:translate-y-2 transition-all">
+                Review Rules 📚
+            </button>
+        </div>
+
+        <!-- 2. REVIEW SCREEN -->
+        <div id="screen-review" class="w-full hidden flex-col items-center">
+            <h2 class="font-fredoka text-5xl md:text-7xl mb-6 text-yellow-600 text-center">Vocabulary Match</h2>
+            <p class="mb-12 text-slate-500 font-bold text-2xl md:text-4xl text-center">Match the picture to the word!</p>
+            
+            <div id="match-container" class="flex w-full max-w-6xl justify-between gap-8 relative">
+                <!-- Emojis List -->
+                <div id="match-emojis" class="flex flex-col gap-6 w-1/3"></div>
+                <!-- Words List -->
+                <div id="match-words" class="flex flex-col gap-6 w-2/3"></div>
+            </div>
+            
+            <!-- Success Actions (New) -->
+            <div id="review-success-actions" class="mt-12 hidden flex-col md:flex-row gap-6 w-full max-w-4xl">
+                <button onclick="showPatterns()" class="w-full md:w-1/2 bg-blue-500 hover:bg-blue-400 text-white font-fredoka text-4xl py-6 rounded-[2rem] shadow-lg border-b-[8px] border-blue-700 active:border-b-0 active:translate-y-2 transition-all">Sentence Patterns 📖</button>
+                <button onclick="initReviewMatch()" class="w-full md:w-1/2 bg-green-500 hover:bg-green-400 text-white font-fredoka text-4xl py-6 rounded-[2rem] shadow-lg border-b-[8px] border-green-700 active:border-b-0 active:translate-y-2 transition-all">Try Again 🔄</button>
+            </div>
+            
+            <!-- Grammar Patterns (Revealed after matching) -->
+            <div id="review-patterns" class="mt-12 bg-white p-10 rounded-[3rem] shadow-2xl border-8 border-yellow-300 hidden w-full max-w-6xl transform scale-95 transition-transform duration-500">
+                <h3 class="font-fredoka text-4xl md:text-5xl text-yellow-600 mb-8 text-center">Grammar Patterns</h3>
+                <ul class="space-y-6 font-bold text-slate-600 text-2xl md:text-3xl">
+                    <li class="bg-yellow-50 p-6 rounded-3xl border-4 border-yellow-200">
+                        <span class="text-blue-500">Q:</span> Where were you yesterday?<br>
+                        <span class="text-green-500">A:</span> I was at home yesterday.
+                    </li>
+                    <li class="bg-yellow-50 p-6 rounded-3xl border-4 border-yellow-200">
+                        <span class="text-blue-500">Q:</span> Where was he yesterday?<br>
+                        <span class="text-green-500">A:</span> He was at school yesterday.
+                    </li>
+                    <li class="bg-yellow-50 p-6 rounded-3xl border-4 border-yellow-200">
+                        <span class="text-blue-500">Q:</span> Were you at the zoo?<br>
+                        <span class="text-green-500">A:</span> Yes, I was. / No, I wasn't.
+                    </li>
+                </ul>
+                <button onclick="showScreen('intro')" class="mt-10 w-full bg-yellow-400 hover:bg-yellow-300 text-yellow-900 font-bold py-6 rounded-3xl shadow-lg border-b-[8px] border-yellow-500 active:border-b-0 active:translate-y-2 transition-all text-3xl">
+                    Back to Menu
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. GAME SCREEN -->
+        <div id="screen-game" class="w-full hidden flex-col lg:flex-row items-stretch justify-center gap-12">
+            <!-- Left Side: Emoji / Content -->
+            <div class="w-full lg:w-1/2 flex flex-col items-center justify-center bg-white/40 p-12 rounded-[3rem] border-4 border-yellow-200 shadow-sm min-h-[400px]">
+                <div id="q-content" class="w-full flex justify-center items-center">
+                    <!-- Question content injected here -->
+                </div>
+            </div>
+            
+            <!-- Right Side: Question & Options -->
+            <div class="w-full lg:w-1/2 flex flex-col justify-center">
+                <h2 id="q-title" class="font-fredoka text-4xl md:text-5xl text-yellow-700 mb-10 text-left w-full"></h2>
+                
+                <div id="q-options" class="w-full flex flex-col gap-6">
+                    <!-- Options injected here -->
+                </div>
+
+                <!-- Shown if answer is incorrect -->
+                <div id="q-next-container" class="w-full mt-12 hidden">
+                    <button onclick="handleNextBtnClick()" class="w-full bg-blue-500 hover:bg-blue-400 text-white font-bold py-8 rounded-[2rem] shadow-xl border-b-[10px] border-blue-700 active:border-b-0 active:translate-y-2 transition-all text-4xl">
+                        Next Question ➡️
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. MINIGAME SCREEN -->
+        <div id="screen-minigame" class="w-full hidden flex-col items-center relative flex-grow justify-center">
+            <h2 id="minigame-title" class="font-fredoka text-5xl md:text-7xl text-yellow-600 mb-6 text-center animate-bounce-sm">Find the Lucky Duck!</h2>
+            <p class="text-slate-500 text-2xl md:text-4xl font-bold mb-12">Watch closely! Where is the 🦆?</p>
+            
+            <div class="relative w-full max-w-6xl h-[50vh] min-h-[400px] mx-auto mt-4 bg-yellow-100 rounded-[3rem] border-8 border-yellow-200 shadow-inner overflow-hidden">
+                <!-- Cup 0 -->
+                <div id="cup-wrapper-0" class="cup-wrapper absolute top-0 w-1/3 h-full flex flex-col items-center justify-end pb-8" onclick="handleCupClick(0)">
+                    <div class="duck absolute bottom-20 md:bottom-32 text-[8rem] md:text-[14rem] z-10 opacity-0 transition-opacity duration-300">🦆</div>
+                    <div class="cup text-[10rem] md:text-[18rem] z-20 transition-transform duration-500 ease-in-out cursor-pointer relative top-4 hover:scale-105">🥤</div>
+                </div>
+                <!-- Cup 1 -->
+                <div id="cup-wrapper-1" class="cup-wrapper absolute top-0 w-1/3 h-full flex flex-col items-center justify-end pb-8" onclick="handleCupClick(1)">
+                    <div class="duck absolute bottom-20 md:bottom-32 text-[8rem] md:text-[14rem] z-10 opacity-0 transition-opacity duration-300">🦆</div>
+                    <div class="cup text-[10rem] md:text-[18rem] z-20 transition-transform duration-500 ease-in-out cursor-pointer relative top-4 hover:scale-105">🥤</div>
+                </div>
+                <!-- Cup 2 -->
+                <div id="cup-wrapper-2" class="cup-wrapper absolute top-0 w-1/3 h-full flex flex-col items-center justify-end pb-8" onclick="handleCupClick(2)">
+                    <div class="duck absolute bottom-20 md:bottom-32 text-[8rem] md:text-[14rem] z-10 opacity-0 transition-opacity duration-300">🦆</div>
+                    <div class="cup text-[10rem] md:text-[18rem] z-20 transition-transform duration-500 ease-in-out cursor-pointer relative top-4 hover:scale-105">🥤</div>
+                </div>
+            </div>
+
+            <!-- Minigame Result Overlay -->
+            <div id="minigame-result" class="absolute inset-0 bg-white/95 backdrop-blur-md flex flex-col justify-center items-center p-8 z-50 hidden rounded-[3rem] shadow-2xl border-8 border-yellow-300 transform scale-100 transition-all">
+                <div id="minigame-icon" class="text-8xl mb-8 animate-float"></div>
+                <h3 id="minigame-score-text" class="font-fredoka text-6xl md:text-8xl text-green-500 mb-10"></h3>
+                
+                <div class="bg-yellow-50 p-8 rounded-3xl border-4 border-yellow-200 w-full max-w-4xl mb-10 shadow-sm">
+                    <h4 class="text-2xl font-bold text-yellow-600 mb-6 uppercase tracking-wider text-center">Quick Review</h4>
+                    <p id="quick-review-text" class="text-4xl md:text-5xl font-bold text-slate-700 text-center leading-relaxed"></p>
+                </div>
+                
+                <button onclick="handleNextBtnClick()" class="w-full max-w-4xl bg-green-500 hover:bg-green-400 text-white font-fredoka text-4xl py-8 rounded-[2rem] shadow-xl border-b-[10px] border-green-700 active:border-b-0 active:translate-y-3 transition-all">
+                    Next Question ➡️
+                </button>
+            </div>
+        </div>
+
+        <!-- 5. END SCREEN -->
+        <div id="screen-end" class="w-full text-center hidden flex-col items-center justify-center min-h-[70vh]">
+            <div class="text-[12rem] mb-12 animate-float">🎉</div>
+            <h2 class="font-fredoka text-7xl md:text-9xl text-yellow-600 mb-8">Great Job!</h2>
+            <div class="bg-white p-12 rounded-[3rem] shadow-2xl border-8 border-yellow-200 mb-16 w-full max-w-2xl">
+                <p class="text-slate-500 font-bold text-3xl uppercase mb-6">Final Score</p>
+                <p id="final-score" class="text-[8rem] font-fredoka text-green-500 leading-none">0</p>
+            </div>
+            <button onclick="goHome()" class="w-full max-w-2xl bg-yellow-400 hover:bg-yellow-300 text-yellow-900 font-fredoka text-5xl py-8 rounded-[2rem] shadow-xl border-b-[12px] border-yellow-600 active:border-b-0 active:translate-y-3 transition-all">
+                Play Again 🔄
+            </button>
+        </div>
+
+    </main>
+
+    <script>
+        // --- DATA & VOCABULARY ---
+        const vocabulary = [
+            { id: 0, emoji: '🏠', word: 'at home' },
+            { id: 1, emoji: '🏫', word: 'at school' },
+            { id: 2, emoji: '🍿', word: 'at the movie theater' },
+            { id: 3, emoji: '🍽️', word: 'at the restaurant' },
+            { id: 4, emoji: '🦁', word: 'at the zoo' }
+        ];
+
+        const allQuestions = [
+            // Stage 1: Spelling
+            { stage: 1, type: 'spelling', qEmoji: '🏠', prompt: "Pick the correct spelling:", correct: "at home", options: ["at home", "at hoom", "in home"] },
+            { stage: 1, type: 'spelling', qEmoji: '🏫', prompt: "Pick the correct spelling:", correct: "at school", options: ["at shool", "in school", "at school"] },
+            { stage: 1, type: 'spelling', qEmoji: '🍿', prompt: "Pick the correct spelling:", correct: "at the movie theater", options: ["at the movie theater", "at movie theater", "at the movi theater"] },
+            { stage: 1, type: 'spelling', qEmoji: '🍽️', prompt: "Pick the correct spelling:", correct: "at the restaurant", options: ["at the restarant", "at the restaurant", "in the restaurant"] },
+            { stage: 1, type: 'spelling', qEmoji: '🦁', prompt: "Pick the correct spelling:", correct: "at the zoo", options: ["at the zoo", "at a zoo", "at the zow"] },
+
+            // Stage 2: Fill in the Blank
+            { stage: 2, type: 'fill', prompt: "Fill in the blank:", text: "Where _____ you yesterday?", correct: "were", options: ["was", "were", "are"] },
+            { stage: 2, type: 'fill', prompt: "Fill in the blank:", text: "I _____ at the zoo yesterday.", correct: "was", options: ["was", "were", "am"] },
+            { stage: 2, type: 'fill', prompt: "Fill in the blank:", text: "_____ he at the restaurant yesterday?", correct: "Was", options: ["Were", "Was", "Is"] },
+            { stage: 2, type: 'fill', prompt: "Fill in the blank:", text: "No, he _____.", correct: "wasn't", options: ["wasn't", "weren't", "isn't"] },
+            { stage: 2, type: 'fill', prompt: "Fill in the blank:", text: "Where was she _____?", correct: "yesterday", options: ["yesterday", "tomorrow", "today"] },
+
+            // Stage 3: Make a Sentence
+            { stage: 3, type: 'sentence', prompt: "Make the sentence:", card: "👦 ➡️ 🍽️", question: "Where was he yesterday?", correct: "He was at the restaurant yesterday.", options: ["He was at the restaurant yesterday.", "She was at the restaurant yesterday.", "He were at the restaurant yesterday."] },
+            { stage: 3, type: 'sentence', prompt: "Make the sentence:", card: "👧 ➡️ 🍿", question: "Where was she yesterday?", correct: "She was at the movie theater yesterday.", options: ["She was at the zoo yesterday.", "She was at the movie theater yesterday.", "He was at the movie theater yesterday."] },
+            { stage: 3, type: 'sentence', prompt: "Make the sentence:", card: "👉 ➡️ 🏫", question: "Were you at school yesterday?", correct: "Yes, I was.", options: ["Yes, I was.", "No, I wasn't.", "Yes, I were."] }, 
+            { stage: 3, type: 'sentence', prompt: "Make the sentence:", card: "🙋‍♂️ ➡️ 🏠", question: "Where were you yesterday?", correct: "I was at home yesterday.", options: ["I was at home yesterday.", "I was at school yesterday.", "I were at home yesterday."] },
+            { stage: 3, type: 'sentence', prompt: "Make the sentence:", card: "👦 ➡️ 🦁", question: "Was he at the zoo yesterday?", correct: "Yes, he was.", options: ["Yes, he was.", "Yes, he were.", "No, he wasn't."] },
+        ];
+
+        // --- STATE MANAGEMENT ---
+        let state = {
+            screen: 'intro',
+            score: 0,
+            currentQuestion: 0,
+            matchState: { selectedEmoji: null, selectedWord: null, matches: 0 },
+            minigame: { winningCup: 0, cupPositions: [0, 1, 2], canPick: false }
+        };
+
+        // --- AUDIO SYSTEM (Web Audio API & MP3) ---
+        let audioCtx;
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playSuccess() {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(440, audioCtx.currentTime); // A4
+            osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1); // A5
+            osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.2); // E6
+            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.5);
+        }
+
+        function playFail() {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.3);
+        }
+
+        // Preload MP3 files to ensure no delay on playback
+        const foundAudio = new Audio('found.mp3');
+        foundAudio.preload = 'auto';
+        const missedAudio = new Audio('missed.mp3');
+        missedAudio.preload = 'auto';
+
+        function playFound() {
+            foundAudio.currentTime = 0; // Reset to start
+            foundAudio.play().catch(e => {
+                console.warn("Audio file 'found.mp3' not found or blocked. Using fallback.", e);
+                playSuccess(); // Fallback to synth if mp3 is missing
+            });
+        }
+
+        function playMissed() {
+            missedAudio.currentTime = 0; // Reset to start
+            missedAudio.play().catch(e => {
+                console.warn("Audio file 'missed.mp3' not found or blocked. Using fallback.", e);
+                playFail(); // Fallback to synth if mp3 is missing
+            });
+        }
+
+        // Enable audio context on first interaction safely globally
+        document.addEventListener('click', initAudio, { once: true });
+
+        // --- CORE NAVIGATION ---
+        function showScreen(screenId) {
+            const screens = ['intro', 'review', 'game', 'minigame', 'end'];
+            screens.forEach(s => {
+                document.getElementById(`screen-${s}`).classList.add('hidden');
+                document.getElementById(`screen-${s}`).classList.remove('flex');
+            });
+            document.getElementById(`screen-${screenId}`).classList.remove('hidden');
+            document.getElementById(`screen-${screenId}`).classList.add('flex');
+            state.screen = screenId;
+            
+            if (screenId === 'review') initReviewMatch();
+            if (screenId === 'end') document.getElementById('final-score').innerText = state.score;
+        }
+
+        function goHome() {
+            showScreen('intro');
+        }
+
+        function startGame() {
+            state.score = 0;
+            state.currentQuestion = 0;
+            updateScoreDisplay();
+            loadQuestion();
+            showScreen('game');
+        }
+
+        function addScore(pts) {
+            state.score += pts;
+            updateScoreDisplay();
+        }
+
+        function updateScoreDisplay() {
+            const scoreEl = document.getElementById('score-display');
+            scoreEl.innerText = state.score;
+            scoreEl.classList.add('text-green-600', 'scale-125');
+            setTimeout(() => scoreEl.classList.remove('text-green-600', 'scale-125'), 300);
+        }
+
+        // --- REVIEW SCREEN (MATCH GAME) ---
+        function initReviewMatch() {
+            state.matchState = { selectedEmoji: null, selectedWord: null, matches: 0 };
+            document.getElementById('review-patterns').classList.add('hidden');
+            document.getElementById('review-patterns').classList.remove('scale-100');
+            document.getElementById('review-success-actions').classList.add('hidden');
+            document.getElementById('match-container').classList.remove('hidden');
+            
+            const emojisContainer = document.getElementById('match-emojis');
+            const wordsContainer = document.getElementById('match-words');
+            
+            // Shuffle Words
+            let shuffledWords = [...vocabulary].sort(() => Math.random() - 0.5);
+            
+            emojisContainer.innerHTML = vocabulary.map(v => 
+                `<button id="emoji-btn-${v.id}" onclick="selectMatch('emoji', ${v.id})" class="text-7xl md:text-8xl bg-white border-8 border-slate-200 p-6 rounded-[2rem] hover:bg-yellow-50 transition-all shadow-md">${v.emoji}</button>`
+            ).join('');
+            
+            wordsContainer.innerHTML = shuffledWords.map(v => 
+                `<button id="word-btn-${v.id}" onclick="selectMatch('word', ${v.id})" class="text-3xl md:text-5xl bg-white border-8 border-slate-200 p-8 rounded-[2rem] hover:bg-yellow-50 transition-all font-bold text-left text-slate-700 shadow-md">${v.word}</button>`
+            ).join('');
+        }
+
+        function selectMatch(type, id) {
+            const mState = state.matchState;
+            // Deselect previous
+            if (type === 'emoji') {
+                if(mState.selectedEmoji !== null) document.getElementById(`emoji-btn-${mState.selectedEmoji}`).classList.remove('border-blue-400', 'bg-blue-50', 'scale-105');
+                mState.selectedEmoji = id;
+                document.getElementById(`emoji-btn-${id}`).classList.add('border-blue-400', 'bg-blue-50', 'scale-105');
+            } else {
+                if(mState.selectedWord !== null) document.getElementById(`word-btn-${mState.selectedWord}`).classList.remove('border-blue-400', 'bg-blue-50', 'scale-105');
+                mState.selectedWord = id;
+                document.getElementById(`word-btn-${id}`).classList.add('border-blue-400', 'bg-blue-50', 'scale-105');
+            }
+            
+            // Check Match
+            if (mState.selectedEmoji !== null && mState.selectedWord !== null) {
+                const eBtn = document.getElementById(`emoji-btn-${mState.selectedEmoji}`);
+                const wBtn = document.getElementById(`word-btn-${mState.selectedWord}`);
+                
+                if (mState.selectedEmoji === mState.selectedWord) {
+                    // Correct!
+                    playSuccess();
+                    eBtn.classList.replace('border-blue-400', 'border-green-400');
+                    eBtn.classList.replace('bg-blue-50', 'bg-green-100');
+                    wBtn.classList.replace('border-blue-400', 'border-green-400');
+                    wBtn.classList.replace('bg-blue-50', 'bg-green-100');
+                    
+                    eBtn.disabled = true; wBtn.disabled = true;
+                    eBtn.classList.remove('scale-105'); wBtn.classList.remove('scale-105');
+                    
+                    mState.matches++;
+                    if (mState.matches === vocabulary.length) {
+                        setTimeout(() => {
+                            document.getElementById('review-success-actions').classList.remove('hidden');
+                        }, 500);
+                    }
+                } else {
+                    // Wrong!
+                    playFail();
+                    eBtn.classList.add('border-red-400', 'bg-red-100');
+                    wBtn.classList.add('border-red-400', 'bg-red-100');
+                    
+                    setTimeout(() => {
+                        eBtn.classList.remove('border-red-400', 'bg-red-100', 'border-blue-400', 'bg-blue-50', 'scale-105');
+                        wBtn.classList.remove('border-red-400', 'bg-red-100', 'border-blue-400', 'bg-blue-50', 'scale-105');
+                    }, 500);
+                }
+                mState.selectedEmoji = null;
+                mState.selectedWord = null;
+            }
+        }
+
+        function showPatterns() {
+            document.getElementById('match-container').classList.add('hidden');
+            document.getElementById('review-success-actions').classList.add('hidden');
+            const patterns = document.getElementById('review-patterns');
+            patterns.classList.remove('hidden');
+            setTimeout(() => patterns.classList.add('scale-100'), 50);
+        }
+
+        // --- GAME SCREEN (QUESTIONS) ---
+        function loadQuestion() {
+            if(state.currentQuestion >= allQuestions.length) {
+                showScreen('end');
+                return;
+            }
+            const q = allQuestions[state.currentQuestion];
+            document.getElementById('q-title').innerHTML = `<span class="bg-yellow-200 text-yellow-800 px-6 py-2 rounded-full text-2xl md:text-3xl mr-4 shadow-sm inline-block mb-4 md:mb-0">Stage ${q.stage}</span> ${q.prompt}`;
+            
+            let contentHtml = '';
+            if (q.type === 'spelling') {
+                contentHtml = `<div class="text-[10rem] md:text-[14rem] animate-bounce-sm drop-shadow-xl">${q.qEmoji}</div>`;
+            } else if (q.type === 'fill') {
+                contentHtml = `<div class="text-5xl md:text-7xl font-bold text-center bg-white p-12 rounded-[3rem] shadow-md border-4 border-slate-100 w-full leading-snug">${q.text}</div>`;
+            } else if (q.type === 'sentence') {
+                contentHtml = `
+                <div class="bg-white p-12 rounded-[3rem] shadow-lg border-8 border-yellow-200 w-full flex flex-col items-center text-center">
+                    <span class="text-8xl md:text-9xl mb-8 bg-yellow-50 px-10 py-6 rounded-[3rem] border-4 border-yellow-100 shadow-inner">${q.card}</span>
+                    <span class="text-4xl md:text-5xl font-bold text-slate-700 leading-normal">${q.question}</span>
+                </div>`;
+            }
+            
+            document.getElementById('q-content').innerHTML = contentHtml;
+            
+            // Options setup
+            const shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
+            let optionsHtml = '';
+            shuffledOptions.forEach((opt) => {
+                const escapedOpt = opt.replace(/'/g, "\\'"); // Escaping single quotes to prevent breaking the onclick attribute
+                optionsHtml += `<button onclick="handleAnswer('${escapedOpt}', this)" class="w-full bg-white border-8 border-slate-200 p-8 md:p-10 rounded-[2.5rem] shadow-md text-3xl md:text-5xl font-bold text-slate-700 hover:border-blue-300 hover:bg-blue-50 transition-all text-left mb-6 active:scale-[0.98] option-btn leading-snug">${opt}</button>`;
+            });
+            
+            document.getElementById('q-options').innerHTML = optionsHtml;
+            document.getElementById('q-next-container').classList.add('hidden');
+        }
+
+        function handleAnswer(selected, btnEl) {
+            const q = allQuestions[state.currentQuestion];
+            
+            // Disable all option buttons
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-blue-300', 'hover:bg-blue-50', 'active:scale-[0.98]');
+            });
+            
+            if (selected === q.correct) {
+                playSuccess();
+                btnEl.classList.replace('border-slate-200', 'border-green-400');
+                btnEl.classList.replace('bg-white', 'bg-green-100');
+                btnEl.classList.add('text-green-800');
+                
+                // Show completed sentence validation for Stage 3 visually
+                if (q.type === 'sentence') {
+                    document.getElementById('q-content').innerHTML = `
+                        <div class="bg-green-100 p-12 rounded-[3rem] shadow-lg border-8 border-green-400 w-full flex flex-col items-center text-center animate-bounce-sm">
+                            <span class="text-8xl mb-6 text-green-600 drop-shadow-sm">✓</span>
+                            <span class="text-4xl md:text-6xl font-bold text-green-800 leading-snug">${q.correct}</span>
+                        </div>`;
+                }
+
+                // Proceed to reward minigame
+                setTimeout(() => {
+                    initMiniGame();
+                    showScreen('minigame');
+                }, 1500);
+
+            } else {
+                playFail();
+                btnEl.classList.replace('border-slate-200', 'border-red-400');
+                btnEl.classList.replace('bg-white', 'bg-red-50');
+                btnEl.classList.add('text-red-700');
+                
+                // Highlight the correct answer
+                document.querySelectorAll('.option-btn').forEach(btn => {
+                    if(btn.innerText === q.correct) {
+                        btn.classList.replace('border-slate-200', 'border-green-400');
+                        btn.classList.replace('bg-white', 'bg-green-100');
+                    }
+                });
+                
+                document.getElementById('q-next-container').classList.remove('hidden');
+            }
+        }
+
+        function handleNextBtnClick() {
+            // Stop any playing audio sounds immediately when "Next" is clicked
+            foundAudio.pause();
+            foundAudio.currentTime = 0;
+            missedAudio.pause();
+            missedAudio.currentTime = 0;
+
+            state.currentQuestion++;
+            if(state.currentQuestion >= allQuestions.length) {
+                showScreen('end');
+            } else {
+                loadQuestion();
+                showScreen('game');
+            }
+        }
+
+        // --- MINIGAME (SHELL GAME) ---
+        function initMiniGame() {
+            document.getElementById('minigame-title').innerText = "Find the Lucky Duck!";
+            document.getElementById('minigame-result').classList.add('hidden');
+            
+            // Reset Cup Positions & UI
+            const cups = document.querySelectorAll('.cup-wrapper');
+            cups.forEach(c => {
+                c.style.transitionDuration = '400ms';
+                c.querySelector('.cup').style.transform = 'translateY(0)';
+                c.querySelector('.duck').classList.replace('opacity-100', 'opacity-0');
+            });
+            
+            state.minigame.winningCup = Math.floor(Math.random() * 3);
+            state.minigame.cupPositions = [0, 1, 2];
+            state.minigame.canPick = false;
+            
+            updateCupPositionsVisually(); 
+            
+            // Start Reveal Sequence
+            setTimeout(revealDuck, 600);
+        }
+
+        function revealDuck() {
+            const winningEl = document.getElementById(`cup-wrapper-${state.minigame.winningCup}`);
+            // Use percentage to cleanly lift the cup out of the way regardless of screen size
+            winningEl.querySelector('.cup').style.transform = 'translateY(-150%)';
+            winningEl.querySelector('.duck').classList.replace('opacity-0', 'opacity-100');
+            
+            setTimeout(() => {
+                // Hide duck again
+                winningEl.querySelector('.cup').style.transform = 'translateY(0)';
+                winningEl.querySelector('.duck').classList.replace('opacity-100', 'opacity-0');
+                
+                // Begin shuffle
+                setTimeout(startShuffle, 500);
+            }, 1500);
+        }
+
+        function startShuffle() {
+            let shuffles = 0;
+            const totalShuffles = 8;
+            let currentDelay = 600; // Start slow
+
+            function doSwap() {
+                // Pick two random grid positions to swap
+                let p1 = Math.floor(Math.random() * 3);
+                let p2 = Math.floor(Math.random() * 3);
+                while(p1 === p2) p2 = Math.floor(Math.random() * 3);
+                
+                let cup1 = state.minigame.cupPositions.indexOf(p1);
+                let cup2 = state.minigame.cupPositions.indexOf(p2);
+                
+                // Swap logic
+                state.minigame.cupPositions[cup1] = p2;
+                state.minigame.cupPositions[cup2] = p1;
+                
+                // Adjust transition speed to match the current delay dynamically
+                document.querySelectorAll('.cup-wrapper').forEach(cw => {
+                    cw.style.transitionDuration = `${currentDelay * 0.9}ms`;
+                });
+                
+                updateCupPositionsVisually();
+                
+                shuffles++;
+                if(shuffles < totalShuffles) {
+                    currentDelay = Math.max(120, currentDelay * 0.7); // Speed up each time, cap at 120ms
+                    setTimeout(doSwap, currentDelay + 20); // Add a tiny buffer between animations
+                } else {
+                    setTimeout(() => {
+                        state.minigame.canPick = true;
+                        document.getElementById('minigame-title').innerText = "Pick a cup! 🥤";
+                        // Reset transition
+                        document.querySelectorAll('.cup-wrapper').forEach(cw => {
+                            cw.style.transitionDuration = '400ms';
+                        });
+                    }, currentDelay); 
+                }
+            }
+
+            doSwap();
+        }
+
+        function updateCupPositionsVisually() {
+            state.minigame.cupPositions.forEach((posIndex, cupIndex) => {
+                const el = document.getElementById(`cup-wrapper-${cupIndex}`);
+                el.style.left = `${posIndex * 33.33}%`;
+            });
+        }
+
+        function handleCupClick(cupIndex) {
+            if(!state.minigame.canPick) return;
+            state.minigame.canPick = false;
+            
+            const isCorrect = cupIndex === state.minigame.winningCup;
+            
+            if (isCorrect) {
+                // Correct Pick
+                playFound();
+                addScore(3);
+                
+                // Reveal all cups
+                document.querySelectorAll('.cup-wrapper').forEach((cw, idx) => {
+                    cw.querySelector('.cup').style.transform = 'translateY(-150%)';
+                    if (idx === state.minigame.winningCup) {
+                        cw.querySelector('.duck').classList.replace('opacity-0', 'opacity-100');
+                    }
+                });
+                setTimeout(() => showMiniGameResult(true), 1200);
+            } else {
+                // Wrong Pick
+                playMissed();
+                addScore(1);
+                
+                // Reveal clicked cup first
+                document.getElementById(`cup-wrapper-${cupIndex}`).querySelector('.cup').style.transform = 'translateY(-150%)'; 
+                
+                // Reveal the rest after a short delay
+                setTimeout(() => {
+                    document.querySelectorAll('.cup-wrapper').forEach((cw, idx) => {
+                        cw.querySelector('.cup').style.transform = 'translateY(-150%)';
+                        if (idx === state.minigame.winningCup) {
+                            cw.querySelector('.duck').classList.replace('opacity-0', 'opacity-100');
+                        }
+                    });
+                    setTimeout(() => showMiniGameResult(false), 1200);
+                }, 800);
+            }
+        }
+
+        function showMiniGameResult(won) {
+            const resEl = document.getElementById('minigame-result');
+            resEl.classList.remove('hidden');
+            
+            const gifFile = won ? 'found.gif' : 'missed.gif';
+            document.getElementById('minigame-icon').innerHTML = `<img src="${gifFile}" alt="Result" class="h-48 md:h-64 mx-auto rounded-[2rem] shadow-xl border-8 ${won ? 'border-green-400' : 'border-yellow-400'} bg-white">`;
+            document.getElementById('minigame-score-text').innerText = won ? "+3 Points!" : "+1 Point!";
+            document.getElementById('minigame-score-text').className = won ? "font-fredoka text-[4rem] md:text-[6rem] text-green-500 mb-8 animate-bounce" : "font-fredoka text-[4rem] md:text-[6rem] text-yellow-600 mb-8";
+            
+            // Build Quick Review Text based on current question
+            const q = allQuestions[state.currentQuestion];
+            let reviewText = '';
+            if(q.type === 'spelling') reviewText = `${q.qEmoji} = ${q.correct}`;
+            else if(q.type === 'fill') reviewText = q.text.replace('_____', `<span class="text-green-600 border-b-4 border-green-500">${q.correct}</span>`);
+            else if(q.type === 'sentence') reviewText = `${q.card}<br><span class="text-green-600 mt-4 inline-block">${q.correct}</span>`;
+            
+            document.getElementById('quick-review-text').innerHTML = reviewText;
+        }
+
+    </script>
+</body>
+</html>
